@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | IT Dost</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="auth-container">
+
+    <div class="auth-card">
+
+        <h1>💻 IT Dost</h1>
+        <h2>Create Your Account</h2>
+        <p>Join our local IT service community.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <label>Full Name</label>
+            <input type="text" name="name" placeholder="Enter your name" required>
+
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="Enter email" required>
+
+            <label>Mobile Number</label>
+            <input type="tel" name="phone" placeholder="Enter mobile number"
+                   pattern="[0-9]{10}" maxlength="10" required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+                   placeholder="Minimum 8 characters" minlength="8" required>
+
+            <label>Register As</label>
+            <select name="role" required>
+                <option value="">Select Account Type</option>
+                <option value="customer">Customer</option>
+                <option value="technician">IT Technician</option>
+            </select>
+
+            <button type="submit" class="primary-btn auth-submit">
+                Create Account
+            </button>
+
+        </form>
+
+        <p class="auth-footer">
+            Already have an account?
+            <a href="/login">Login Here</a>
+        </p>
+
+        <a href="/" class="back-home">← Back to Home</a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

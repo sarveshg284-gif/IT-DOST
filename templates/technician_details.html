@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Technician Details | IT Dost</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .rating-box {
+            background: #fff8e1;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .rating-number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #e69500;
+        }
+
+        .review-card {
+            background: #f7f8fc;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 4px solid #f0ad4e;
+        }
+
+        .stars {
+            color: #f5a623;
+            font-size: 20px;
+            letter-spacing: 2px;
+        }
+
+        .review-date {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .no-reviews {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .verified-badge {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #e6f7ec;
+            color: #137333;
+            border: 1px solid #b7e1c1;
+            font-size: 13px;
+            font-weight: 700;
+            vertical-align: middle;
+        }
+
+        .online-status {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .online {
+            background: #e6f7ec;
+            color: #137333;
+            border: 1px solid #b7e1c1;
+        }
+
+        .offline {
+            background: #eeeeee;
+            color: #666666;
+            border: 1px solid #cccccc;
+        }
+
+        .chat-btn {
+            display: inline-block;
+            background: #198754;
+            color: white;
+            padding: 11px 18px;
+            margin: 10px 5px 10px 0;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .chat-btn:hover {
+            background: #146c43;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">💻 IT Dost</div>
+
+    <div>
+        <a href="{{ url_for('customer_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('technician_search') }}">Find Technicians</a>
+        <a href="{{ url_for('my_chats') }}">💬 My Chats</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="dashboard-header">
+        <h1>Technician Details</h1>
+        <p>View technician information and book a service.</p>
+    </div>
+
+    <div class="dashboard-card">
+
+        <h2>
+            👨‍🔧 {{ technician.name }}
+
+            {% if technician.verified == 1 %}
+                <span class="verified-badge">✓ Verified</span>
+            {% endif %}
+        </h2>
+
+        <!-- Online / Offline Status -->
+        <div>
+
+            {% if technician.is_online == 1 %}
+
+                <span class="online-status online">
+                    🟢 Online
+                </span>
+
+            {% else %}
+
+                <span class="online-status offline">
+                    ⚫ Offline
+                </span>
+
+            {% endif %}
+
+        </div>
+
+        <p>
+            <strong>Category:</strong>
+            {{ technician.category or "Not specified" }}
+        </p>
+
+        <p>
+            <strong>Skills:</strong>
+            {{ technician.skills or "Not specified" }}
+        </p>
+
+        <p>
+            <strong>Experience:</strong>
+            {{ technician.experience }} years
+        </p>
+
+        <p>
+            <strong>Service Area:</strong>
+            {{ technician.area or "Not specified" }}
+        </p>
+
+        <p>
+            <strong>Service Charges:</strong>
+            ₹{{ technician.charges }}
+        </p>
+
+        <p>
+            <strong>Availability:</strong>
+
+            {% if technician.availability == "Available" %}
+                <span style="color: green;">● Available</span>
+            {% elif technician.availability == "Busy" %}
+                <span style="color: orange;">● Busy</span>
+            {% else %}
+                <span style="color: red;">● Unavailable</span>
+            {% endif %}
+        </p>
+
+        <hr>
+
+        <h3>⭐ Technician Rating</h3>
+
+        <div class="rating-box">
+
+            <div class="rating-number">
+                {{ "%.1f"|format(technician.average_rating|float) }} / 5 ⭐
+            </div>
+
+            <p>
+                Based on {{ technician.total_reviews }} customer review(s)
+            </p>
+
+        </div>
+
+        <hr>
+
+        <h3>📝 Customer Reviews</h3>
+
+        {% if reviews %}
+
+            {% for review in reviews %}
+
+                <div class="review-card">
+
+                    <h4>👤 {{ review.customer_name }}</h4>
+
+                    <div class="stars">
+                        {% for i in range(review.rating|int) %}
+                            ★
+                        {% endfor %}
+
+                        {% for i in range(5 - review.rating|int) %}
+                            ☆
+                        {% endfor %}
+                    </div>
+
+                    <p>
+                        {{ review.rating }}/5
+                    </p>
+
+                    <p>
+                        {{ review.review or "No written review provided." }}
+                    </p>
+
+                    <p class="review-date">
+                        {{ review.created_at }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="no-reviews">
+                <p>No customer reviews yet.</p>
+                <p>Be the first customer to review this technician!</p>
+            </div>
+
+        {% endif %}
+
+        <hr>
+
+        <h3>Contact Information</h3>
+
+        <p>
+            <strong>Phone:</strong>
+            {{ technician.phone }}
+        </p>
+
+        <p>
+            <strong>Email:</strong>
+            {{ technician.email }}
+        </p>
+
+        <hr>
+
+        <!-- Chat Button -->
+        <a href="{{ url_for('start_chat', technician_id=technician.id) }}"
+           class="chat-btn">
+            💬 Start Chat
+        </a>
+
+        <!-- Booking Button -->
+        {% if technician.availability == "Available" %}
+
+            <a href="{{ url_for('create_booking', technician_id=technician.id) }}"
+               class="dashboard-btn">
+                📅 Book This Technician
+            </a>
+
+        {% else %}
+
+            <p style="color: red;">
+                This technician is currently not available for booking.
+            </p>
+
+        {% endif %}
+
+        <br><br>
+
+        <a href="{{ url_for('technician_search') }}"
+           class="dashboard-btn">
+            ← Back to Search
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

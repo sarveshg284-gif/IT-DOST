@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Dashboard | IT Dost</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .verified-badge {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 4px 9px;
+            border-radius: 20px;
+            background: #e6f7ec;
+            color: #137333;
+            border: 1px solid #b7e1c1;
+            font-size: 12px;
+            font-weight: 700;
+            vertical-align: middle;
+        }
+
+        .online-status {
+            display: inline-block;
+            margin: 8px 0;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .online {
+            background: #e6f7ec;
+            color: #137333;
+            border: 1px solid #b7e1c1;
+        }
+
+        .offline {
+            background: #eeeeee;
+            color: #666666;
+            border: 1px solid #cccccc;
+        }
+
+        .chat-btn {
+            display: inline-block;
+            background: #198754;
+            color: white;
+            padding: 10px 18px;
+            margin-top: 10px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .chat-btn:hover {
+            background: #146c43;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+
+    <div class="logo">💻 IT Dost</div>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+
+        <a href="{{ url_for('customer_profile') }}">
+            My Profile
+        </a>
+
+        <a href="{{ url_for('my_bookings') }}">
+            My Bookings
+        </a>
+
+        <a href="{{ url_for('notifications') }}">
+            🔔 Notifications
+
+            {% if unread_notifications_count > 0 %}
+                <span style="
+                    background: red;
+                    color: white;
+                    padding: 3px 7px;
+                    border-radius: 50%;
+                    font-size: 12px;
+                ">
+                    {{ unread_notifications_count }}
+                </span>
+            {% endif %}
+        </a>
+
+        <a href="{{ url_for('my_chats') }}">
+            💬 My Chats
+
+            {% if unread_chat_count > 0 %}
+                <span style="
+                    background: #dc3545;
+                    color: white;
+                    padding: 3px 7px;
+                    border-radius: 50%;
+                    font-size: 12px;
+                ">
+                    {{ unread_chat_count }}
+                </span>
+            {% endif %}
+        </a>
+
+        <a href="{{ url_for('logout') }}" class="nav-btn">
+            Logout
+        </a>
+    </div>
+
+</nav>
+
+
+<!-- Customer Dashboard -->
+<section class="dashboard">
+
+    <!-- Header -->
+    <div class="dashboard-header">
+
+        <h1>Welcome, {{ session.get('name') }}! 👋</h1>
+
+        <p>Find the right IT professional for your problem.</p>
+
+    </div>
+
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% for category, message in messages %}
+
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endwith %}
+
+
+    <!-- Customer Statistics -->
+    <div class="available-technicians">
+
+        <h2>📊 My Booking Statistics</h2>
+
+        <div class="dashboard-grid">
+
+            <div class="dashboard-card">
+                <h3>📋 Total Bookings</h3>
+                <h2>{{ stats.total }}</h2>
+                <p>Your total service requests.</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>⏳ Pending</h3>
+                <h2>{{ stats.pending }}</h2>
+                <p>Waiting for technician response.</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>✅ Accepted</h3>
+                <h2>{{ stats.accepted }}</h2>
+                <p>Bookings accepted by technicians.</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>🎉 Completed</h3>
+                <h2>{{ stats.completed }}</h2>
+                <p>Successfully completed services.</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>⭐ My Reviews</h3>
+                <h2>{{ stats.reviews }}</h2>
+                <p>Total reviews submitted.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Main Dashboard Cards -->
+    <div class="dashboard-grid">
+
+
+        <!-- Find Technician -->
+        <div class="dashboard-card">
+
+            <h3>🔍 Find Technician</h3>
+
+            <p>Search for skilled IT technicians near you.</p>
+
+            <a href="{{ url_for('technician_search') }}"
+               class="dashboard-btn">
+                Find Now
+            </a>
+
+        </div>
+
+
+        <!-- My Profile -->
+        <div class="dashboard-card">
+
+            <h3>👤 My Profile</h3>
+
+            <p>
+                View and update your personal information and password.
+            </p>
+
+            <a href="{{ url_for('customer_profile') }}"
+               class="dashboard-btn">
+                View Profile
+            </a>
+
+        </div>
+
+
+        <!-- Submit Problem -->
+        <div class="dashboard-card">
+
+            <h3>📝 Submit Problem</h3>
+
+            <p>
+                Find the right technician for your computer or IT problem.
+            </p>
+
+            <a href="{{ url_for('technician_search') }}"
+               class="dashboard-btn">
+                Find Help
+            </a>
+
+        </div>
+
+
+        <!-- My Bookings -->
+        <div class="dashboard-card">
+
+            <h3>🗓️ My Bookings</h3>
+
+            <p>
+                View your service booking details and track requests.
+            </p>
+
+            <a href="{{ url_for('my_bookings') }}"
+               class="dashboard-btn">
+                View Bookings
+            </a>
+
+        </div>
+
+
+        <!-- My Reviews -->
+        <div class="dashboard-card">
+
+            <h3>⭐ My Reviews</h3>
+
+            <p>
+                View your submitted technician feedback.
+            </p>
+
+            <a href="{{ url_for('my_bookings') }}"
+               class="dashboard-btn">
+                View Reviews
+            </a>
+
+        </div>
+
+
+        <!-- My Chats -->
+        <div class="dashboard-card">
+
+            <h3>💬 My Chats</h3>
+
+            <p>
+                Chat with technicians and check their replies.
+            </p>
+
+            <a href="{{ url_for('my_chats') }}"
+               class="dashboard-btn">
+                Open My Chats
+
+                {% if unread_chat_count > 0 %}
+                    ({{ unread_chat_count }} unread)
+                {% endif %}
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Available IT Technicians -->
+    <div id="technicians" class="available-technicians">
+
+        <h2>👨‍🔧 Available IT Technicians</h2>
+
+        {% for technician in technicians %}
+
+        <div class="dashboard-card">
+
+            <h3>
+                👨‍🔧 {{ technician.name }}
+
+                {% if technician.verified == 1 %}
+                    <span class="verified-badge">
+                        ✓ Verified
+                    </span>
+                {% endif %}
+            </h3>
+
+            <!-- Online / Offline Status -->
+            <div>
+
+                {% if technician.is_online == 1 %}
+
+                    <span class="online-status online">
+                        🟢 Online
+                    </span>
+
+                {% else %}
+
+                    <span class="online-status offline">
+                        ⚫ Offline
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            <p>
+                <strong>Category:</strong>
+                {{ technician.category }}
+            </p>
+
+            <p>
+                <strong>Skills:</strong>
+                {{ technician.skills }}
+            </p>
+
+            <p>
+                <strong>Experience:</strong>
+                {{ technician.experience }} Years
+            </p>
+
+            <p>
+                <strong>Service Area:</strong>
+                {{ technician.area }}
+            </p>
+
+            <p>
+                <strong>Visiting Charges:</strong>
+                ₹{{ technician.charges }}
+            </p>
+
+            <p>
+                <strong>Availability:</strong>
+
+                {% if technician.availability == 'Available' %}
+                    <span style="color: green;">🟢 Available</span>
+
+                {% elif technician.availability == 'Busy' %}
+                    <span style="color: orange;">🟡 Busy</span>
+
+                {% else %}
+                    <span style="color: red;">🔴 Unavailable</span>
+                {% endif %}
+
+            </p>
+
+        </div>
+
+        {% else %}
+
+        <p>No technician profiles available yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+</body>
+</html>

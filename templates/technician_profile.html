@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technician Profile | IT Dost</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">💻 IT Dost</div>
+    <div class="nav-links">
+        <a href="/technician-dashboard">Dashboard</a>
+        <a href="/logout" class="nav-btn">Logout</a>
+    </div>
+</nav>
+
+<div class="profile-container">
+
+    <div class="profile-card">
+
+        <h1>Technician Profile</h1>
+        <p>Tell customers about your IT services and experience.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <label>IT Service Category</label>
+            <select name="category" required>
+                <option value="">Select Category</option>
+
+                {% for item in [
+                    'Computer & Laptop',
+                    'Networking & Wi-Fi',
+                    'Printer & Scanner',
+                    'CCTV & Security',
+                    'Server & IT Support',
+                    'Data Recovery',
+                    'Software & Hardware',
+                    'Other IT Services'
+                ] %}
+                    <option value="{{ item }}"
+                    {% if profile and profile.category == item %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>Your Skills</label>
+            <textarea name="skills" rows="4"
+                placeholder="Example: Windows Installation, Laptop Repair, Networking"
+                required>{{ profile.skills if profile and profile.skills else '' }}</textarea>
+
+            <label>Experience (Years)</label>
+            <input type="number" name="experience" min="0"
+                value="{{ profile.experience if profile else 0 }}" required>
+
+            <label>Service Area / Locality</label>
+            <input type="text" name="area"
+                placeholder="Example: Kalyan West"
+                value="{{ profile.area if profile else '' }}" required>
+
+            <label>Visiting Charges (₹)</label>
+            <input type="number" name="charges" min="0" step="0.01"
+                value="{{ profile.charges if profile else 0 }}" required>
+
+            <button type="submit" class="primary-btn auth-submit">
+                Save Technician Profile
+            </button>
+
+        </form>
+
+        <a href="/technician-dashboard" class="back-home">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+</div>
+
+</body>
+</html>

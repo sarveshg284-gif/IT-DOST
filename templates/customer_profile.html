@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | IT Dost</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .profile-container {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        }
+
+        .profile-card label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        .profile-card input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .profile-card input[readonly] {
+            background: #eee;
+            cursor: not-allowed;
+        }
+
+        .profile-card button {
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            margin-top: 25px;
+        }
+
+        .password-heading {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+
+        .flash-message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 7px;
+            background: #e8f5e9;
+        }
+
+        .error {
+            background: #ffebee;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <div class="logo">💻 IT Dost</div>
+
+    <div>
+        <a href="{{ url_for('customer_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('my_bookings') }}">My Bookings</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+
+</nav>
+
+<div class="profile-container">
+
+    <div class="dashboard-header">
+        <h1>👤 My Profile</h1>
+        <p>Manage your personal account information.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="profile-card">
+
+        <h2>Customer Information</h2>
+
+        <form method="POST"
+              action="{{ url_for('customer_profile') }}">
+
+            <label>Full Name</label>
+
+            <input
+                type="text"
+                name="name"
+                value="{{ customer.name }}"
+                placeholder="Enter your full name"
+                required
+            >
+
+            <label>Email Address</label>
+
+            <input
+                type="email"
+                value="{{ customer.email }}"
+                readonly
+            >
+
+            <label>Phone Number</label>
+
+            <input
+                type="tel"
+                name="phone"
+                value="{{ customer.phone }}"
+                placeholder="Enter your phone number"
+                required
+            >
+
+            <div class="password-heading">
+
+                <h3>🔐 Change Password</h3>
+
+                <p>
+                    Leave password fields empty if you do not want
+                    to change your password.
+                </p>
+
+            </div>
+
+            <label>Current Password</label>
+
+            <input
+                type="password"
+                name="current_password"
+                placeholder="Enter current password"
+            >
+
+            <label>New Password</label>
+
+            <input
+                type="password"
+                name="new_password"
+                placeholder="Enter new password (minimum 6 characters)"
+                minlength="6"
+            >
+
+            <button type="submit"
+                    class="dashboard-btn">
+                💾 Update Profile
+            </button>
+
+        </form>
+
+    </div>
+
+    <a href="{{ url_for('customer_dashboard') }}"
+       class="back-link">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

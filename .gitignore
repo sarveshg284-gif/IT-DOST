@@ -1,0 +1,13 @@
+
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+.env
+instance/
+
+database/
+uploads/
+
+.DS_Store

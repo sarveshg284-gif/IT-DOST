@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technician Verification | IT Dost</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .verification-container {
+            max-width: 650px;
+            margin: 45px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.10);
+        }
+        .verification-container h2 {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .verification-container p {
+            line-height: 1.6;
+        }
+        .verification-container label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: bold;
+        }
+        .verification-container input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        .verification-container button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 20px;
+            background: #1769aa;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .status {
+            padding: 12px;
+            margin: 18px 0;
+            border-radius: 7px;
+            background: #f1f3f5;
+        }
+        .note {
+            color: #555;
+            font-size: 13px;
+        }
+        .flash {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background: #f1f3f5;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">💻 IT Dost</div>
+    <div>
+        <a href="{{ url_for('technician_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="verification-container">
+
+    <h2>Technician Verification</h2>
+
+    <p>
+        Upload your identity proof to request verification
+        from the IT Dost admin.
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="status">
+        <strong>Verification Status:</strong>
+
+        {% if technician['verification_status'] %}
+            {{ technician['verification_status'] }}
+        {% else %}
+            Not Submitted
+        {% endif %}
+    </div>
+
+    {% if technician['verification_note'] %}
+        <div class="status">
+            <strong>Admin Note:</strong>
+            <p>{{ technician['verification_note'] }}</p>
+        </div>
+    {% endif %}
+
+    {% if technician['verification_submitted_at'] %}
+        <p>
+            <strong>Submitted:</strong>
+            {{ technician['verification_submitted_at'] }}
+        </p>
+    {% endif %}
+
+    {% if technician['verification_reviewed_at'] %}
+        <p>
+            <strong>Reviewed:</strong>
+            {{ technician['verification_reviewed_at'] }}
+        </p>
+    {% endif %}
+
+    {% if technician['verification_status'] != 'Approved' %}
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              action="{{ url_for('technician_verification') }}">
+
+            <label for="verification_document">
+                Select ID Proof
+            </label>
+
+            <input
+                type="file"
+                id="verification_document"
+                name="verification_document"
+                accept=".pdf,.png,.jpg,.jpeg"
+                required
+            >
+
+            <p class="note">
+                Accepted formats: PDF, PNG, JPG, JPEG.
+                Maximum file size: 5 MB.
+            </p>
+
+            <p class="note">
+                Upload only the minimum necessary identity
+                information. Avoid uploading an unmasked Aadhaar
+                number; use a masked document or another suitable ID.
+            </p>
+
+            <button type="submit">
+                Submit for Verification
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <p>
+            Your technician account has been approved.
+        </p>
+
+    {% endif %}
+
+    <p style="text-align:center; margin-top:25px;">
+        <a href="{{ url_for('technician_dashboard') }}">
+            ← Back to Dashboard
+        </a>
+    </p>
+
+</div>
+
+</body>
+</html>

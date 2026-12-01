@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Chats | IT Dost</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .chat-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .chat-card {
+            background: white;
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chat-info h3 {
+            margin: 0 0 8px;
+        }
+
+        .chat-info p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .chat-button {
+            background: #007bff;
+            color: white;
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .unread-badge {
+            background: #dc3545;
+            color: white;
+            padding: 4px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .empty-message {
+            text-align: center;
+            background: white;
+            padding: 35px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">💻 IT Dost</div>
+    <div>
+        <a href="{{ url_for('my_chats') }}">My Chats</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="chat-container">
+
+    <h2>💬 My Chats</h2>
+    <p>Connect with customers and technicians.</p>
+
+    {% if conversations %}
+
+        {% for conversation in conversations %}
+
+        <div class="chat-card">
+
+            <div class="chat-info">
+
+                <h3>{{ conversation.other_name }}</h3>
+
+                <p>
+                    {{ conversation.last_message or "Start a conversation" }}
+                </p>
+
+                {% if conversation.unread_count > 0 %}
+                    <span class="unread-badge">
+                        {{ conversation.unread_count }} Unread
+                    </span>
+                {% endif %}
+
+            </div>
+
+            <a class="chat-button"
+               href="{{ url_for('chat_room', conversation_id=conversation.id) }}">
+                Open Chat
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-message">
+            <h3>No Chats Yet</h3>
+            <p>Your conversations will appear here.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

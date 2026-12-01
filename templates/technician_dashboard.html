@@ -1,0 +1,514 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Technician Dashboard | IT Dost</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .presence-box {
+            padding: 14px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .presence-online {
+            background: #e6f7ec;
+            color: #137333;
+            border: 1px solid #b7e1c1;
+        }
+
+        .presence-offline {
+            background: #eeeeee;
+            color: #666666;
+            border: 1px solid #cccccc;
+        }
+
+        .verification-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .verified {
+            background: #e6f7ec;
+            color: #137333;
+        }
+
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .rejected {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .not-submitted {
+            background: #eeeeee;
+            color: #555555;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+
+    <div class="logo">💻 IT Dost</div>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+
+        <a href="{{ url_for('technician_profile') }}">
+            My Profile
+        </a>
+
+        <a href="{{ url_for('job_requests') }}">
+            Job Requests
+        </a>
+
+        <a href="{{ url_for('notifications') }}">
+            🔔 Notifications
+
+            {% if unread_notifications_count > 0 %}
+                <span style="
+                    background: red;
+                    color: white;
+                    padding: 3px 7px;
+                    border-radius: 50%;
+                    font-size: 12px;
+                ">
+                    {{ unread_notifications_count }}
+                </span>
+            {% endif %}
+        </a>
+
+        <a href="{{ url_for('my_chats') }}">
+            💬 My Chats
+
+            {% if unread_chat_count > 0 %}
+                <span style="
+                    background: #dc3545;
+                    color: white;
+                    padding: 3px 7px;
+                    border-radius: 50%;
+                    font-size: 12px;
+                ">
+                    {{ unread_chat_count }}
+                </span>
+            {% endif %}
+        </a>
+
+        <a href="{{ url_for('logout') }}" class="nav-btn">
+            Logout
+        </a>
+    </div>
+
+</nav>
+
+
+<section class="dashboard">
+
+    <!-- Header -->
+    <div class="dashboard-header">
+
+        <h1>Welcome, {{ session.get('name') }}! 👋</h1>
+
+        <p>
+            Manage your IT services, bookings and customer requests.
+        </p>
+
+        <!-- Online / Offline Status -->
+        <div>
+
+            <span class="presence-box presence-online">
+                🟢 Online
+            </span>
+
+            <p>
+                You are currently active in IT Dost.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% for category, message in messages %}
+
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endwith %}
+
+
+    <!-- Verification Status -->
+    <div class="dashboard-card">
+
+        <h3>🛡️ Technician Verification</h3>
+
+        {% if technician and technician.verified == 1 %}
+
+            <span class="verification-badge verified">
+                ✓ Verified Technician
+            </span>
+
+            <p>
+                Your technician profile has been approved by the admin.
+            </p>
+
+        {% elif technician and technician.verification_status == 'Pending' %}
+
+            <span class="verification-badge pending">
+                ⏳ Verification Pending
+            </span>
+
+            <p>
+                Your verification request is waiting for admin review.
+            </p>
+
+        {% elif technician and technician.verification_status == 'Rejected' %}
+
+            <span class="verification-badge rejected">
+                ❌ Verification Rejected
+            </span>
+
+            <p>
+                Your verification request was rejected.
+            </p>
+
+            {% if technician.verification_note %}
+                <p>
+                    <strong>Admin Note:</strong>
+                    {{ technician.verification_note }}
+                </p>
+            {% endif %}
+
+        {% else %}
+
+            <span class="verification-badge not-submitted">
+                Not Submitted
+            </span>
+
+            <p>
+                Submit your identity document for verification.
+            </p>
+
+        {% endif %}
+
+        <br><br>
+
+        <a href="{{ url_for('technician_verification') }}"
+           class="dashboard-btn">
+            Manage Verification
+        </a>
+
+    </div>
+
+
+    <!-- Booking Statistics -->
+    <div class="available-technicians">
+
+        <h2>📊 Booking Statistics</h2>
+
+        <div class="dashboard-grid">
+
+            <div class="dashboard-card">
+                <h3>📋 Total Requests</h3>
+                <h2>{{ stats.total }}</h2>
+                <p>Total customer booking requests.</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>⏳ Pending</h3>
+                <h2>{{ stats.pending }}</h2>
+                <p>Requests waiting for your response.</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>✅ Accepted</h3>
+                <h2>{{ stats.accepted }}</h2>
+                <p>Jobs accepted by you.</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>🎉 Completed</h3>
+                <h2>{{ stats.completed }}</h2>
+                <p>Successfully completed jobs.</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>❌ Rejected</h3>
+                <h2>{{ stats.rejected }}</h2>
+                <p>Requests you rejected.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Main Dashboard Cards -->
+    <div class="dashboard-grid">
+
+        <!-- My Profile -->
+        <div class="dashboard-card">
+
+            <h3>👤 My Profile</h3>
+
+            <p>
+                Update your IT skills, experience,
+                service category and visiting charges.
+            </p>
+
+            <a href="{{ url_for('technician_profile') }}"
+               class="dashboard-btn">
+                Edit Profile
+            </a>
+
+        </div>
+
+
+        <!-- Availability -->
+        <div class="dashboard-card">
+
+            <h3>🟢 Availability Status</h3>
+
+            <p>
+                Current Status:
+                <strong>
+                    {{ technician.availability if technician else 'Unavailable' }}
+                </strong>
+            </p>
+
+            <form action="{{ url_for('update_availability') }}"
+                  method="POST">
+
+                <label>Select Your Status</label>
+
+                <select name="availability" required>
+
+                    <option value="Available"
+                    {% if technician and technician.availability == 'Available' %}selected{% endif %}>
+                        Available
+                    </option>
+
+                    <option value="Busy"
+                    {% if technician and technician.availability == 'Busy' %}selected{% endif %}>
+                        Busy
+                    </option>
+
+                    <option value="Unavailable"
+                    {% if technician and technician.availability == 'Unavailable' %}selected{% endif %}>
+                        Unavailable
+                    </option>
+
+                </select>
+
+                <button type="submit" class="dashboard-btn">
+                    Update Status
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- Job Requests -->
+        <div class="dashboard-card">
+
+            <h3>📋 Job Requests</h3>
+
+            <p>
+                View customer service requests
+                and manage your jobs.
+            </p>
+
+            <a href="{{ url_for('job_requests') }}"
+               class="dashboard-btn">
+                View Job Requests
+            </a>
+
+        </div>
+
+
+        <!-- My Bookings -->
+        <div class="dashboard-card">
+
+            <h3>📅 My Bookings</h3>
+
+            <p>
+                Manage your upcoming and completed
+                service bookings.
+            </p>
+
+            <a href="{{ url_for('job_requests') }}"
+               class="dashboard-btn">
+                View My Bookings
+            </a>
+
+        </div>
+
+
+        <!-- My Ratings -->
+        <div class="dashboard-card">
+
+            <h3>⭐ My Ratings</h3>
+
+            <h2>
+                {{ "%.1f"|format(technician.average_rating|float) if technician else "0.0" }} / 5
+            </h2>
+
+            <p>
+                Total Customer Reviews:
+                <strong>
+                    {{ technician.total_reviews if technician else 0 }}
+                </strong>
+            </p>
+
+        </div>
+
+
+        <!-- Customer Search Preview -->
+        <div class="dashboard-card">
+
+            <h3>🔍 Profile Preview</h3>
+
+            <p>
+                Keep your technician profile updated
+                so customers can find your services.
+            </p>
+
+            <a href="{{ url_for('technician_profile') }}"
+               class="dashboard-btn">
+                Check My Profile
+            </a>
+
+        </div>
+
+
+        <!-- My Chats -->
+        <div class="dashboard-card">
+
+            <h3>💬 My Chats</h3>
+
+            <p>
+                Chat with customers and reply to their messages.
+            </p>
+
+            <a href="{{ url_for('my_chats') }}"
+               class="dashboard-btn">
+                Open My Chats
+
+                {% if unread_chat_count > 0 %}
+                    ({{ unread_chat_count }} unread)
+                {% endif %}
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Customer Reviews -->
+    <div class="available-technicians">
+
+        <h2>⭐ Customer Reviews</h2>
+
+        {% for review in reviews %}
+
+        <div class="dashboard-card">
+
+            <h3>👤 {{ review.customer_name }}</h3>
+
+            <p>
+                <strong>Rating:</strong>
+                {{ review.rating }} / 5 ⭐
+            </p>
+
+            <p>
+                <strong>Review:</strong>
+                {{ review.review or "No written feedback provided." }}
+            </p>
+
+            <p>
+                <strong>Date:</strong>
+                {{ review.created_at }}
+            </p>
+
+        </div>
+
+        {% else %}
+
+        <p>No customer reviews received yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- LIVE HEARTBEAT -->
+<script>
+
+    function sendTechnicianHeartbeat() {
+
+        fetch("/technician-heartbeat", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json"
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                console.log("Heartbeat failed:", response.status);
+            }
+        })
+        .catch(error => {
+            console.log("Heartbeat error:", error);
+        });
+
+    }
+
+    // Send heartbeat immediately when dashboard opens
+    sendTechnicianHeartbeat();
+
+    // Repeat heartbeat every 30 seconds
+    setInterval(sendTechnicianHeartbeat, 30000);
+
+    // Send heartbeat when user returns to this tab
+    document.addEventListener("visibilitychange", function () {
+
+        if (!document.hidden) {
+            sendTechnicianHeartbeat();
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
+

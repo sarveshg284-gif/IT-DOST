@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>IT Dost | Your Local IT Partner</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest"
+          href="{{ url_for('static', filename='manifest.json') }}">
+
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#0d6efd">
+
+    <!-- Mobile PWA Settings -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <div class="logo">💻 IT Dost</div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="#services">Services</a>
+            <a href="#about">About</a>
+            <a href="/login">Login</a>
+            <a href="/register" class="nav-btn">Join Us</a>
+        </div>
+
+    </nav>
+
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <span class="tag">YOUR TRUSTED LOCAL IT PARTNER</span>
+
+            <h1>
+                Find The Right IT<br>
+                <span>Technician Near You.</span>
+            </h1>
+
+            <p>
+                Facing computer, laptop, printer or networking problems?
+                IT Dost connects you with skilled local IT professionals.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="/register" class="primary-btn">
+                    Find a Technician
+                </a>
+
+                <a href="/register" class="secondary-btn">
+                    Become a Technician
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="services" id="services">
+
+        <h2>Our IT Services</h2>
+
+        <p class="section-subtitle">
+            Find experts for all your technology needs.
+        </p>
+
+        <div class="service-grid">
+
+            <div class="service-card">
+                <div class="service-icon">💻</div>
+                <h3>Computer & Laptop</h3>
+                <p>Hardware repair, software installation and troubleshooting.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">🌐</div>
+                <h3>Networking</h3>
+                <p>Wi-Fi, LAN, router setup and internet connectivity.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">🖨️</div>
+                <h3>Printer & Scanner</h3>
+                <p>Printer installation, repair and configuration.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">📹</div>
+                <h3>CCTV & Security</h3>
+                <p>CCTV installation, DVR and camera maintenance.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">🖥️</div>
+                <h3>Server & IT Support</h3>
+                <p>Server setup, maintenance and technical support.</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">🔧</div>
+                <h3>Other IT Services</h3>
+                <p>Data recovery, upgrades and computer maintenance.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="about" id="about">
+
+        <h2>Why Choose IT Dost?</h2>
+
+        <p>Right Technician. Right Solution. Right Near You.</p>
+
+    </section>
+
+
+    <footer>
+
+        <h3>💻 IT Dost</h3>
+
+        <p>Your Trusted Local IT Partner</p>
+
+        <p>© 2026 IT Dost. All Rights Reserved.</p>
+
+    </footer>
+
+
+    <!-- PWA Service Worker Registration -->
+    <script>
+
+        if ("serviceWorker" in navigator) {
+
+            window.addEventListener("load", function () {
+
+                navigator.serviceWorker.register("/service-worker.js")
+                    .then(function (registration) {
+
+                        console.log(
+                            "IT Dost Service Worker Registered:",
+                            registration.scope
+                        );
+
+                    })
+                    .catch(function (error) {
+
+                        console.error(
+                            "Service Worker Registration Failed:",
+                            error
+                        );
+
+                    });
+
+            });
+
+        }
+
+    </script>
+
+</body>
+</html>

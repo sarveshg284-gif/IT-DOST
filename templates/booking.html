@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Book Technician | IT Dost</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <div class="logo">💻 IT Dost</div>
+
+    <div class="nav-links">
+        <a href="/customer-dashboard">Dashboard</a>
+        <a href="/logout" class="nav-btn">Logout</a>
+    </div>
+
+</nav>
+
+
+<section class="dashboard">
+
+    <div class="profile-card">
+
+        <h1>📅 Book IT Technician</h1>
+
+        <p>Submit your service booking request.</p>
+
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+
+        <div class="technician-info">
+
+            <h2>👨‍🔧 {{ technician.name }}</h2>
+
+            <p>
+                <strong>Category:</strong>
+                {{ technician.category }}
+            </p>
+
+            <p>
+                <strong>Skills:</strong>
+                {{ technician.skills }}
+            </p>
+
+            <p>
+                <strong>Experience:</strong>
+                {{ technician.experience }} Years
+            </p>
+
+            <p>
+                <strong>Area:</strong>
+                {{ technician.area }}
+            </p>
+
+            <p>
+                <strong>Visiting Charges:</strong>
+                ₹{{ technician.charges }}
+            </p>
+
+            <p>
+                <strong>Availability:</strong>
+                {{ technician.availability }}
+            </p>
+
+        </div>
+
+
+        <hr>
+
+        <form method="POST"
+              action="{{ url_for('create_booking', technician_id=technician.id) }}">
+
+            <label>Describe Your IT Problem</label>
+
+            <textarea
+                name="problem_description"
+                rows="4"
+                placeholder="Explain your computer or IT problem..."
+                required></textarea>
+
+
+            <label>Service Address</label>
+
+            <textarea
+                name="service_address"
+                rows="3"
+                placeholder="Enter your complete service address..."
+                required></textarea>
+
+
+            <label>Preferred Date</label>
+
+            <input
+                type="date"
+                name="preferred_date"
+                min="{{ today }}"
+                required>
+
+
+            <label>Preferred Time</label>
+
+            <input
+                type="time"
+                name="preferred_time"
+                required>
+
+
+            <button type="submit"
+                    class="primary-btn auth-submit">
+                Submit Booking Request
+            </button>
+
+        </form>
+
+
+        <a href="{{ url_for('technician_search') }}"
+           class="back-home">
+            ← Back to Search
+        </a>
+
+    </div>
+
+</section>
+
+</body>
+</html>

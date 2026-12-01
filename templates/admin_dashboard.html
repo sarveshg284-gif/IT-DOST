@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | IT Dost</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .admin-container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .admin-header {
+            background: #1769aa;
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .request-card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .request-card h3 {
+            margin-top: 0;
+        }
+
+        .info {
+            line-height: 1.9;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #eee;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .document-link {
+            display: inline-block;
+            margin: 12px 0;
+            color: #1769aa;
+            font-weight: bold;
+        }
+
+        .review-form {
+            margin-top: 15px;
+            border-top: 1px solid #ddd;
+            padding-top: 15px;
+        }
+
+        .review-form textarea {
+            width: 100%;
+            min-height: 75px;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .review-form button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            margin-right: 8px;
+        }
+
+        .approve-btn {
+            background: #198754;
+        }
+
+        .reject-btn {
+            background: #dc3545;
+        }
+
+        .flash {
+            padding: 12px;
+            background: #f1f3f5;
+            margin-bottom: 15px;
+            border-radius: 6px;
+        }
+
+        .empty {
+            text-align: center;
+            background: white;
+            padding: 35px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">💻 IT Dost - Admin</div>
+
+    <div>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="admin-container">
+
+    <div class="admin-header">
+        <h2>Admin Verification Dashboard</h2>
+        <p>Review and manage technician verification requests.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <h2>Technician Verification Requests</h2>
+
+    {% if requests_list %}
+
+        {% for technician in requests_list %}
+
+            <div class="request-card">
+
+                <h3>{{ technician['name'] }}</h3>
+
+                <div class="info">
+                    <strong>Email:</strong> {{ technician['email'] }}<br>
+                    <strong>Phone:</strong> {{ technician['phone'] }}<br>
+                    <strong>Category:</strong> {{ technician['category'] or 'Not specified' }}<br>
+                    <strong>Area:</strong> {{ technician['area'] or 'Not specified' }}<br>
+                    <strong>Experience:</strong> {{ technician['experience'] or 0 }} years<br>
+                    <strong>Submitted:</strong> {{ technician['verification_submitted_at'] or 'N/A' }}<br>
+                </div>
+
+                <p>
+                    <strong>Status:</strong>
+
+                    {% if technician['verification_status'] == 'Pending' %}
+                        <span class="status pending">Pending</span>
+                    {% elif technician['verification_status'] == 'Approved' %}
+                        <span class="status approved">Approved</span>
+                    {% elif technician['verification_status'] == 'Rejected' %}
+                        <span class="status rejected">Rejected</span>
+                    {% endif %}
+                </p>
+
+                {% if technician['verification_note'] %}
+                    <p>
+                        <strong>Admin Note:</strong>
+                        {{ technician['verification_note'] }}
+                    </p>
+                {% endif %}
+
+                <a class="document-link"
+                   href="{{ url_for('admin_verification_document', technician_id=technician['technician_id']) }}"
+                   target="_blank">
+                    📄 View ID Proof
+                </a>
+
+                {% if technician['verification_status'] == 'Pending' %}
+
+                    <form class="review-form"
+                          method="POST"
+                          action="{{ url_for('review_technician_verification', technician_id=technician['technician_id']) }}">
+
+                        <label for="note-{{ technician['technician_id'] }}">
+                            Admin Note / Rejection Reason
+                        </label>
+
+                        <textarea
+                            id="note-{{ technician['technician_id'] }}"
+                            name="note"
+                            placeholder="Enter reason if rejecting the request..."></textarea>
+
+                        <button class="approve-btn"
+                                type="submit"
+                                name="action"
+                                value="approve">
+                            ✓ Approve
+                        </button>
+
+                        <button class="reject-btn"
+                                type="submit"
+                                name="action"
+                                value="reject"
+                                onclick="return confirm('Are you sure you want to reject this request?');">
+                            ✕ Reject
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h3>No Verification Requests Found</h3>
+            <p>Technician verification requests will appear here.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

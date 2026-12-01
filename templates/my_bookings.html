@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings | IT Dost</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .review-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f5f7fb;
+            border-radius: 10px;
+        }
+
+        .review-section h3 {
+            margin-bottom: 15px;
+        }
+
+        .review-section select,
+        .review-section textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .review-section textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .review-section button {
+            border: none;
+            cursor: pointer;
+        }
+
+        .submitted-review {
+            margin-top: 18px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 8px;
+        }
+
+        .flash-message {
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 6px;
+            background: #e8f5e9;
+        }
+
+        .error {
+            background: #ffebee;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">💻 IT Dost</div>
+
+    <div>
+        <a href="{{ url_for('customer_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('technician_search') }}">Find Technicians</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="dashboard-header">
+        <h1>📅 My Bookings</h1>
+        <p>View and track all your technician service requests.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if bookings %}
+
+        <div class="dashboard-grid">
+
+            {% for booking in bookings %}
+
+                <div class="dashboard-card">
+
+                    <h2>Booking #{{ booking.id }}</h2>
+
+                    <p>
+                        <strong>Technician:</strong>
+                        {{ booking.technician_name }}
+                    </p>
+
+                    <p>
+                        <strong>Category:</strong>
+                        {{ booking.category or "Not specified" }}
+                    </p>
+
+                    <p>
+                        <strong>Problem:</strong>
+                        {{ booking.problem_description }}
+                    </p>
+
+                    <p>
+                        <strong>Service Address:</strong>
+                        {{ booking.service_address }}
+                    </p>
+
+                    <p>
+                        <strong>Preferred Date:</strong>
+                        {{ booking.preferred_date }}
+                    </p>
+
+                    <p>
+                        <strong>Preferred Time:</strong>
+                        {{ booking.preferred_time }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+
+                        {% if booking.status == "Pending" %}
+                            <span style="color: orange;">● Pending</span>
+                        {% elif booking.status == "Accepted" %}
+                            <span style="color: green;">● Accepted</span>
+                        {% elif booking.status == "Completed" %}
+                            <span style="color: blue;">● Completed</span>
+                        {% elif booking.status == "Rejected" %}
+                            <span style="color: red;">● Rejected</span>
+                        {% else %}
+                            {{ booking.status }}
+                        {% endif %}
+                    </p>
+
+                    {% if booking.status == "Completed" %}
+
+                        <div class="review-section">
+
+                            {% if booking.review_id %}
+
+                                <div class="submitted-review">
+                                    <h3>⭐ Your Review</h3>
+
+                                    <p>
+                                        <strong>Rating:</strong>
+                                        {{ booking.rating }}/5 ⭐
+                                    </p>
+
+                                    <p>
+                                        <strong>Review:</strong>
+                                        {{ booking.review or "No written review." }}
+                                    </p>
+                                </div>
+
+                            {% else %}
+
+                                <h3>⭐ Rate Your Technician</h3>
+
+                                <form method="POST"
+                                      action="{{ url_for('submit_review', booking_id=booking.id) }}">
+
+                                    <label for="rating-{{ booking.id }}">
+                                        Select Rating
+                                    </label>
+
+                                    <select
+                                        id="rating-{{ booking.id }}"
+                                        name="rating"
+                                        required>
+
+                                        <option value="">Choose Stars</option>
+                                        <option value="5">⭐⭐⭐⭐⭐ - Excellent</option>
+                                        <option value="4">⭐⭐⭐⭐ - Very Good</option>
+                                        <option value="3">⭐⭐⭐ - Good</option>
+                                        <option value="2">⭐⭐ - Average</option>
+                                        <option value="1">⭐ - Poor</option>
+
+                                    </select>
+
+                                    <label for="review-{{ booking.id }}">
+                                        Write Your Review
+                                    </label>
+
+                                    <textarea
+                                        id="review-{{ booking.id }}"
+                                        name="review"
+                                        maxlength="1000"
+                                        placeholder="Share your experience with this technician..."></textarea>
+
+                                    <button type="submit"
+                                            class="dashboard-btn">
+                                        Submit Review
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="dashboard-card">
+            <h2>No Bookings Yet!</h2>
+            <p>You have not booked any technician yet.</p>
+
+            <a href="{{ url_for('technician_search') }}"
+               class="dashboard-btn">
+                Find Technician
+            </a>
+        </div>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{{ url_for('customer_dashboard') }}"
+       class="dashboard-btn">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>
+

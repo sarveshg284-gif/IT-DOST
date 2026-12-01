@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notifications | IT Dost</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .notifications-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .notification-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .notification-card.unread {
+            border-left: 5px solid #2563eb;
+            background: #eff6ff;
+        }
+
+        .notification-message {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .notification-date {
+            font-size: 13px;
+            color: #777;
+        }
+
+        .notification-type {
+            font-size: 12px;
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .read-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .read-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 10px;
+            color: #777;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            text-decoration: none;
+            color: #2563eb;
+        }
+
+        @media (max-width: 600px) {
+            .notification-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">💻 IT Dost</div>
+
+        <div>
+            {% if session.get("role") == "customer" %}
+                <a href="{{ url_for('customer_dashboard') }}">Dashboard</a>
+            {% elif session.get("role") == "technician" %}
+                <a href="{{ url_for('technician_dashboard') }}">Dashboard</a>
+            {% endif %}
+
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="notifications-container">
+
+        <a class="back-link"
+           href="javascript:history.back()">← Back</a>
+
+        <h1>🔔 My Notifications</h1>
+
+        <p>Stay updated about your bookings and activities.</p>
+
+        <hr>
+
+        {% if notifications %}
+
+            {% for notification in notifications %}
+
+                <div class="notification-card
+                    {% if not notification['is_read'] %}unread{% endif %}">
+
+                    <div>
+
+                        <div class="notification-type">
+                            {{ notification['notification_type'] }}
+                        </div>
+
+                        <div class="notification-message">
+                            {{ notification['message'] }}
+                        </div>
+
+                        <div class="notification-date">
+                            {{ notification['created_at'] }}
+                        </div>
+
+                        {% if not notification['is_read'] %}
+                            <span style="color: #2563eb; font-size: 12px;">
+                                ● Unread
+                            </span>
+                        {% else %}
+                            <span style="color: #16a34a; font-size: 12px;">
+                                ✓ Read
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                    {% if not notification['is_read'] %}
+
+                        <form method="POST"
+                              action="{{ url_for('mark_notification_read',
+                              notification_id=notification['id']) }}">
+
+                            <button type="submit" class="read-btn">
+                                Mark as Read
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-message">
+                <h2>🔔 No Notifications Yet</h2>
+                <p>You don't have any notifications right now.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Find Technicians | IT Dost</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .rating-box {
+            background: #fff8e1;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 12px 0;
+        }
+
+        .rating-stars {
+            color: #f5a623;
+            font-size: 20px;
+        }
+
+        .rating-number {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .review-count {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .verified-badge {
+            display: inline-block;
+            margin-left: 8px;
+            padding: 4px 9px;
+            border-radius: 20px;
+            background: #e6f7ec;
+            color: #137333;
+            border: 1px solid #b7e1c1;
+            font-size: 12px;
+            font-weight: 700;
+            vertical-align: middle;
+        }
+
+        .online-status {
+            display: inline-block;
+            margin: 8px 0;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .online {
+            background: #e6f7ec;
+            color: #137333;
+            border: 1px solid #b7e1c1;
+        }
+
+        .offline {
+            background: #eeeeee;
+            color: #666666;
+            border: 1px solid #cccccc;
+        }
+
+        .chat-btn {
+            display: inline-block;
+            background: #198754;
+            color: white;
+            padding: 10px 18px;
+            margin: 8px 5px 0 0;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .chat-btn:hover {
+            background: #146c43;
+        }
+
+        .technician-actions {
+            margin-top: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .refresh-info {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <div class="logo">💻 IT Dost</div>
+
+    <div class="nav-links">
+        <a href="{{ url_for('customer_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('my_chats') }}">💬 My Chats</a>
+        <a href="{{ url_for('logout') }}" class="nav-btn">Logout</a>
+    </div>
+
+</nav>
+
+<section class="dashboard">
+
+    <div class="dashboard-header">
+
+        <h1>Find IT Technicians 🔍</h1>
+
+        <p>Search and connect with trusted local IT professionals.</p>
+
+    </div>
+
+    <!-- Search Form -->
+    <div class="profile-card">
+
+        <form method="GET"
+              action="{{ url_for('technician_search') }}">
+
+            <label>Service Category</label>
+
+            <select name="category">
+
+                <option value="">All IT Services</option>
+
+                <option value="Computer & Laptop"
+                {% if selected_category == 'Computer & Laptop' %}selected{% endif %}>
+                    Computer & Laptop
+                </option>
+
+                <option value="Networking & Wi-Fi"
+                {% if selected_category == 'Networking & Wi-Fi' %}selected{% endif %}>
+                    Networking & Wi-Fi
+                </option>
+
+                <option value="Printer & Scanner"
+                {% if selected_category == 'Printer & Scanner' %}selected{% endif %}>
+                    Printer & Scanner
+                </option>
+
+                <option value="CCTV & Security"
+                {% if selected_category == 'CCTV & Security' %}selected{% endif %}>
+                    CCTV & Security
+                </option>
+
+                <option value="Server & IT Support"
+                {% if selected_category == 'Server & IT Support' %}selected{% endif %}>
+                    Server & IT Support
+                </option>
+
+                <option value="Data Recovery"
+                {% if selected_category == 'Data Recovery' %}selected{% endif %}>
+                    Data Recovery
+                </option>
+
+                <option value="Software & Hardware"
+                {% if selected_category == 'Software & Hardware' %}selected{% endif %}>
+                    Software & Hardware
+                </option>
+
+                <option value="Other IT Services"
+                {% if selected_category == 'Other IT Services' %}selected{% endif %}>
+                    Other IT Services
+                </option>
+
+            </select>
+
+            <label>Search by Area</label>
+
+            <input
+                type="text"
+                name="area"
+                placeholder="Example: Kalyan West"
+                value="{{ selected_area }}"
+            >
+
+            <button type="submit"
+                    class="primary-btn auth-submit">
+                🔍 Search Technicians
+            </button>
+
+            <a href="{{ url_for('technician_search') }}"
+               class="back-home">
+                Clear Search
+            </a>
+
+        </form>
+
+    </div>
+
+    <!-- Search Results -->
+    <div class="available-technicians">
+
+        <h2>Available IT Technicians</h2>
+
+        <p>Technicians matching your search:</p>
+
+        <p class="refresh-info">
+            🔄 Online/Offline status automatically refreshes every 30 seconds.
+        </p>
+
+        <div class="dashboard-grid">
+
+            {% for technician in technicians %}
+
+            <div class="dashboard-card">
+
+                <h3>
+                    👨‍🔧 {{ technician.name }}
+
+                    {% if technician.verified == 1 %}
+                        <span class="verified-badge">
+                            ✓ Verified
+                        </span>
+                    {% endif %}
+                </h3>
+
+                <!-- Online / Offline Status -->
+                <div>
+
+                    {% if technician.is_online == 1 %}
+
+                        <span class="online-status online">
+                            🟢 Online
+                        </span>
+
+                    {% else %}
+
+                        <span class="online-status offline">
+                            ⚫ Offline
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                <p>
+                    <strong>Category:</strong>
+                    {{ technician.category }}
+                </p>
+
+                <p>
+                    <strong>Skills:</strong>
+                    {{ technician.skills or "Not specified" }}
+                </p>
+
+                <p>
+                    <strong>Experience:</strong>
+                    {{ technician.experience }} Years
+                </p>
+
+                <p>
+                    <strong>Area:</strong>
+                    {{ technician.area or "Not specified" }}
+                </p>
+
+                <p>
+                    <strong>Visiting Charges:</strong>
+                    ₹{{ technician.charges }}
+                </p>
+
+                <!-- Rating Section -->
+                <div class="rating-box">
+
+                    <p>
+                        <strong>Customer Rating:</strong>
+                    </p>
+
+                    <div class="rating-stars">
+
+                        {% for i in range(technician.average_rating|round(0, 'floor')|int) %}
+                            ★
+                        {% endfor %}
+
+                        {% for i in range(5 - (technician.average_rating|round(0, 'floor')|int)) %}
+                            ☆
+                        {% endfor %}
+
+                    </div>
+
+                    <p class="rating-number">
+                        {{ "%.1f"|format(technician.average_rating|float) }}/5
+                    </p>
+
+                    <p class="review-count">
+                        {{ technician.total_reviews }} Customer Review(s)
+                    </p>
+
+                </div>
+
+                <p>
+                    <strong>Availability:</strong>
+
+                    {% if technician.availability == 'Available' %}
+
+                        <span style="color: green;">
+                            🟢 Available
+                        </span>
+
+                    {% elif technician.availability == 'Busy' %}
+
+                        <span style="color: orange;">
+                            🟡 Busy
+                        </span>
+
+                    {% else %}
+
+                        <span style="color: red;">
+                            🔴 Unavailable
+                        </span>
+
+                    {% endif %}
+
+                </p>
+
+                <!-- Technician Actions -->
+                <div class="technician-actions">
+
+                    <a href="{{ url_for('technician_details', technician_id=technician.id) }}"
+                       class="dashboard-btn">
+                        View Details
+                    </a>
+
+                    <a href="{{ url_for('start_chat', technician_id=technician.id) }}"
+                       class="chat-btn">
+                        💬 Start Chat
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <div class="dashboard-card">
+
+                <h3>😕 No Technicians Found</h3>
+
+                <p>
+                    No technicians match your search.
+                    Try another category or area.
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- AUTO REFRESH ONLINE STATUS -->
+<script>
+
+    // Refresh technician status every 30 seconds
+    setInterval(function () {
+
+        // Do not refresh while the browser tab is hidden
+        if (!document.hidden) {
+            window.location.reload();
+        }
+
+    }, 30000);
+
+</script>
+
+</body>
+</html>
+
