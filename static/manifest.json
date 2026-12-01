@@ -1,12 +1,10 @@
-
 {
     "name": "IT Dost - IT Technician Finder",
     "short_name": "IT Dost",
-    "description": "Find and connect with trusted local IT technicians.",
+    "description": "Your Trusted Local IT Partner",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
-    "orientation": "portrait-primary",
     "background_color": "#ffffff",
     "theme_color": "#0d6efd",
     "icons": [

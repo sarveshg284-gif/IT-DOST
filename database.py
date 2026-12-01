@@ -3,7 +3,19 @@ import sqlite3
 import os
 
 # Database Path
-DATABASE = "database/it_dost.db"
+
+# Database Path
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+DATA_DIR = os.environ.get(
+    "IT_DOST_DATA_DIR",
+    os.path.join(BASE_DIR, "database")
+)
+
+os.makedirs(DATA_DIR, exist_ok=True)
+
+DATABASE = os.path.join(DATA_DIR, "it_dost.db")
+
 
 
 # Database Connection

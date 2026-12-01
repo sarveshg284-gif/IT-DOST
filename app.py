@@ -2,32 +2,51 @@
 from datetime import date
 import os
 import uuid
+
 from flask import (
     Flask, render_template, request, redirect,
     url_for, flash, session, send_from_directory, abort, jsonify
 )
+
 from functools import wraps
 from database import init_db, get_connection
+
 from werkzeug.security import (
     generate_password_hash, check_password_hash
 )
+
 from werkzeug.utils import secure_filename
 
+
 app = Flask(__name__)
+
 app.secret_key = os.environ.get(
     "IT_DOST_SECRET_KEY",
     "it-dost-development-secret"
 )
+
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
-UPLOAD_FOLDER = os.path.join(
-    app.root_path, "uploads", "verification"
+
+# =========================
+# UPLOAD CONFIGURATION
+# =========================
+
+UPLOAD_FOLDER = os.environ.get(
+    "IT_DOST_UPLOAD_DIR",
+    os.path.join(app.root_path, "uploads", "verification")
 )
+
 ALLOWED_VERIFICATION_EXTENSIONS = {
     "pdf", "png", "jpg", "jpeg"
 }
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+
+# =========================
+# DATABASE INITIALIZATION
+# =========================
 
 init_db()
 
@@ -37,7 +56,9 @@ init_db()
 # =========================
 
 def init_presence_table():
+
     conn = get_connection()
+
     try:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS technician_presence (
@@ -47,7 +68,9 @@ def init_presence_table():
                 REFERENCES technicians(id) ON DELETE CASCADE
             )
         """)
+
         conn.commit()
+
     finally:
         conn.close()
 
@@ -70,6 +93,7 @@ def update_technician_last_seen():
         ).fetchone()
 
         if technician:
+
             conn.execute(
                 """
                 INSERT INTO technician_presence
@@ -80,6 +104,7 @@ def update_technician_last_seen():
                 """,
                 (technician["id"],)
             )
+
             conn.commit()
 
     finally:
@@ -87,6 +112,7 @@ def update_technician_last_seen():
 
 
 def allowed_verification_file(filename):
+
     return (
         "." in filename
         and filename.rsplit(".", 1)[1].lower()
@@ -104,7 +130,9 @@ def login_required(f):
     def decorated_function(*args, **kwargs):
 
         if "user_id" not in session:
+
             flash("Please login first.", "error")
+
             return redirect(url_for("login"))
 
         return f(*args, **kwargs)
@@ -119,7 +147,9 @@ def admin_required(f):
     def decorated_function(*args, **kwargs):
 
         if session.get("role") != "admin":
+
             flash("Admin access required.", "error")
+
             return redirect(url_for("home"))
 
         return f(*args, **kwargs)
@@ -136,6 +166,7 @@ def admin_required(f):
 def technician_heartbeat():
 
     if session.get("role") != "technician":
+
         return jsonify({
             "ok": False,
             "message": "Technician access required."
@@ -144,12 +175,14 @@ def technician_heartbeat():
     conn = get_connection()
 
     try:
+
         technician = conn.execute(
             "SELECT id FROM technicians WHERE user_id = ?",
             (session["user_id"],)
         ).fetchone()
 
         if not technician:
+
             return jsonify({
                 "ok": False,
                 "message": "Technician profile not found."
@@ -185,11 +218,13 @@ def technician_heartbeat():
 def inject_unread_notifications_count():
 
     if "user_id" not in session:
+
         return {"unread_notifications_count": 0}
 
     conn = get_connection()
 
     try:
+
         count = conn.execute("""
             SELECT COUNT(*) AS total
             FROM notifications
@@ -213,11 +248,13 @@ def inject_unread_chat_count():
         "user_id" not in session
         or session.get("role") not in ["customer", "technician"]
     ):
+
         return {"unread_chat_count": 0}
 
     conn = get_connection()
 
     try:
+
         count = conn.execute("""
             SELECT COUNT(*) AS total
             FROM chat_messages AS messages
@@ -278,27 +315,33 @@ def create_admin():
     name = input("Admin name: ").strip()
     email = input("Admin email: ").strip().lower()
     phone = input("Admin phone: ").strip()
+
     password = getpass.getpass(
         "Admin password (minimum 8 characters): "
     )
 
     if not all([name, email, phone, password]) or len(password) < 8:
+
         print(
             "All fields are required and password "
             "must be at least 8 characters."
         )
+
         return
 
     conn = get_connection()
 
     try:
+
         existing = conn.execute(
             "SELECT id FROM users WHERE email = ?",
             (email,)
         ).fetchone()
 
         if existing:
+
             print("This email is already registered. Use another email.")
+
             return
 
         conn.execute(
@@ -315,10 +358,13 @@ def create_admin():
         )
 
         conn.commit()
+
         print("Admin account created successfully.")
 
     except Exception as error:
+
         conn.rollback()
+
         print(f"Could not create admin account: {error}")
 
     finally:
@@ -350,6 +396,7 @@ def service_worker():
 
 @app.route("/")
 def home():
+
     return render_template("index.html")
 
 
@@ -369,18 +416,24 @@ def register():
         role = request.form.get("role", "")
 
         if not all([name, email, phone, password, role]):
+
             flash("Please fill all required fields.", "error")
+
             return redirect(url_for("register"))
 
         if role not in ["customer", "technician"]:
+
             flash("Invalid account type.", "error")
+
             return redirect(url_for("register"))
 
         if len(password) < 8:
+
             flash(
                 "Password must contain at least 8 characters.",
                 "error"
             )
+
             return redirect(url_for("register"))
 
         hashed_password = generate_password_hash(password)
@@ -388,6 +441,7 @@ def register():
         conn = get_connection()
 
         try:
+
             cursor = conn.cursor()
 
             cursor.execute("""
@@ -405,6 +459,7 @@ def register():
             user_id = cursor.lastrowid
 
             if role == "technician":
+
                 cursor.execute("""
                     INSERT INTO technicians (user_id)
                     VALUES (?)
@@ -420,7 +475,9 @@ def register():
             return redirect(url_for("login"))
 
         except Exception:
+
             conn.rollback()
+
             flash(
                 "This email may already be registered.",
                 "error"
@@ -456,17 +513,21 @@ def login():
         if user and check_password_hash(user["password"], password):
 
             session.clear()
+
             session["user_id"] = user["id"]
             session["name"] = user["name"]
             session["role"] = user["role"]
 
             if user["role"] == "customer":
+
                 return redirect(url_for("customer_dashboard"))
 
             elif user["role"] == "technician":
+
                 return redirect(url_for("technician_dashboard"))
 
             elif user["role"] == "admin":
+
                 return redirect(
                     url_for("admin_verification_dashboard")
                 )
@@ -485,6 +546,7 @@ def login():
 def customer_dashboard():
 
     if session.get("role") != "customer":
+
         return redirect(url_for("home"))
 
     conn = get_connection()
@@ -563,6 +625,7 @@ def customer_dashboard():
 def technician_dashboard():
 
     if session.get("role") != "technician":
+
         return redirect(url_for("home"))
 
     conn = get_connection()
@@ -643,6 +706,7 @@ def technician_dashboard():
 def technician_profile():
 
     if session.get("role") != "technician":
+
         return redirect(url_for("home"))
 
     conn = get_connection()
@@ -656,22 +720,26 @@ def technician_profile():
         charges = request.form.get("charges", 0)
 
         try:
+
             experience = int(experience)
             charges = float(charges)
 
             if not category or not skills or not area:
+
                 flash(
                     "Please complete all required fields.",
                     "error"
                 )
 
             elif experience < 0 or charges < 0:
+
                 flash(
                     "Experience and charges cannot be negative.",
                     "error"
                 )
 
             else:
+
                 conn.execute("""
                     UPDATE technicians
                     SET category = ?,
@@ -697,6 +765,7 @@ def technician_profile():
                 )
 
         except ValueError:
+
             flash("Please enter valid numbers.", "error")
 
         finally:
@@ -727,6 +796,7 @@ def technician_profile():
 def update_availability():
 
     if session.get("role") != "technician":
+
         return redirect(url_for("home"))
 
     availability = request.form.get("availability")
@@ -738,7 +808,9 @@ def update_availability():
     ]
 
     if availability not in allowed_status:
+
         flash("Invalid availability status.", "error")
+
         return redirect(url_for("technician_dashboard"))
 
     conn = get_connection()
@@ -772,6 +844,7 @@ def update_availability():
 def technician_search():
 
     if session.get("role") != "customer":
+
         return redirect(url_for("home"))
 
     category = request.args.get("category", "").strip()
@@ -812,11 +885,15 @@ def technician_search():
     params = []
 
     if category:
+
         query += " AND technicians.category = ?"
+
         params.append(category)
 
     if area:
+
         query += " AND technicians.area LIKE ?"
+
         params.append("%" + area + "%")
 
     query += """
@@ -854,6 +931,7 @@ def technician_search():
 def technician_details(technician_id):
 
     if session.get("role") != "customer":
+
         return redirect(url_for("home"))
 
     conn = get_connection()
@@ -907,7 +985,9 @@ def technician_details(technician_id):
     conn.close()
 
     if technician is None:
+
         flash("Technician not found.", "error")
+
         return redirect(url_for("technician_search"))
 
     return render_template(
@@ -929,6 +1009,7 @@ def technician_details(technician_id):
 def create_booking(technician_id):
 
     if session.get("role") != "customer":
+
         return redirect(url_for("home"))
 
     conn = get_connection()
@@ -952,6 +1033,7 @@ def create_booking(technician_id):
     """, (technician_id,)).fetchone()
 
     if technician is None or technician["verified"] != 1:
+
         conn.close()
 
         flash(
@@ -985,6 +1067,7 @@ def create_booking(technician_id):
             preferred_date,
             preferred_time
         ]):
+
             conn.close()
 
             flash(
@@ -998,9 +1081,11 @@ def create_booking(technician_id):
             ))
 
         try:
+
             selected_date = date.fromisoformat(preferred_date)
 
             if selected_date < date.today():
+
                 conn.close()
 
                 flash(
@@ -1014,6 +1099,7 @@ def create_booking(technician_id):
                 ))
 
         except ValueError:
+
             conn.close()
 
             flash("Invalid booking date.", "error")
@@ -1024,6 +1110,7 @@ def create_booking(technician_id):
             ))
 
         if technician["availability"] != "Available":
+
             conn.close()
 
             flash(
@@ -1090,6 +1177,7 @@ def create_booking(technician_id):
 def my_bookings():
 
     if session.get("role") != "customer":
+
         return redirect(url_for("home"))
 
     conn = get_connection()
@@ -1135,6 +1223,7 @@ def my_bookings():
 def job_requests():
 
     if session.get("role") != "technician":
+
         return redirect(url_for("home"))
 
     conn = get_connection()
@@ -1178,6 +1267,7 @@ def job_requests():
 def update_booking(booking_id):
 
     if session.get("role") != "technician":
+
         return redirect(url_for("home"))
 
     status = request.form.get("status")
@@ -1187,7 +1277,9 @@ def update_booking(booking_id):
         "Rejected",
         "Completed"
     ]:
+
         flash("Invalid booking status.", "error")
+
         return redirect(url_for("job_requests"))
 
     conn = get_connection()
@@ -1205,9 +1297,11 @@ def update_booking(booking_id):
     )).fetchone()
 
     if booking is None:
+
         conn.close()
 
         flash("Booking not found.", "error")
+
         return redirect(url_for("job_requests"))
 
     conn.execute("""
@@ -1252,13 +1346,16 @@ def update_booking(booking_id):
 def submit_review(booking_id):
 
     if session.get("role") != "customer":
+
         return redirect(url_for("home"))
 
     rating = request.form.get("rating", type=int)
     review = request.form.get("review", "").strip()
 
     if rating is None or rating < 1 or rating > 5:
+
         flash("Please select a valid rating.", "error")
+
         return redirect(url_for("my_bookings"))
 
     conn = get_connection()
@@ -1280,6 +1377,7 @@ def submit_review(booking_id):
     )).fetchone()
 
     if booking is None:
+
         conn.close()
 
         flash(
@@ -1296,6 +1394,7 @@ def submit_review(booking_id):
     """, (booking_id,)).fetchone()
 
     if existing_review:
+
         conn.close()
 
         flash(
@@ -1452,6 +1551,7 @@ def mark_all_notifications_read():
 def customer_profile():
 
     if session.get("role") != "customer":
+
         return redirect(url_for("home"))
 
     conn = get_connection()
@@ -1460,14 +1560,17 @@ def customer_profile():
 
         name = request.form.get("name", "").strip()
         phone = request.form.get("phone", "").strip()
+
         current_password = request.form.get(
             "current_password", ""
         )
+
         new_password = request.form.get(
             "new_password", ""
         )
 
         if not name or not phone:
+
             flash(
                 "Name and phone number are required.",
                 "error"
@@ -1490,18 +1593,21 @@ def customer_profile():
                         current_password
                     )
                 ):
+
                     flash(
                         "Current password is incorrect.",
                         "error"
                     )
 
                 elif len(new_password) < 6:
+
                     flash(
                         "New password must contain at least 6 characters.",
                         "error"
                     )
 
                 else:
+
                     hashed_password = generate_password_hash(
                         new_password
                     )
@@ -1571,6 +1677,7 @@ def customer_profile():
 def technician_verification():
 
     if session.get("role") != "technician":
+
         return redirect(url_for("home"))
 
     conn = get_connection()
@@ -1589,6 +1696,7 @@ def technician_verification():
     """, (session["user_id"],)).fetchone()
 
     if technician is None:
+
         conn.close()
 
         flash(
@@ -1601,6 +1709,7 @@ def technician_verification():
     if request.method == "POST":
 
         if technician["verification_status"] == "Approved":
+
             conn.close()
 
             flash(
@@ -1615,6 +1724,7 @@ def technician_verification():
         )
 
         if not uploaded_file or not uploaded_file.filename:
+
             conn.close()
 
             flash(
@@ -1632,6 +1742,7 @@ def technician_verification():
             not original_name
             or not allowed_verification_file(original_name)
         ):
+
             conn.close()
 
             flash(
@@ -1654,6 +1765,7 @@ def technician_verification():
         )
 
         try:
+
             uploaded_file.save(destination)
 
             conn.execute("""
@@ -1678,6 +1790,7 @@ def technician_verification():
             )
 
         except Exception:
+
             conn.rollback()
 
             if os.path.exists(destination):
@@ -1767,6 +1880,7 @@ def admin_verification_document(technician_id):
     conn.close()
 
     if not record or not record["verification_document"]:
+
         abort(404)
 
     filename = os.path.basename(
@@ -1800,6 +1914,7 @@ def review_technician_verification(technician_id):
     ).strip()
 
     if action not in ["approve", "reject"]:
+
         flash(
             "Invalid verification action.",
             "error"
@@ -1810,6 +1925,7 @@ def review_technician_verification(technician_id):
         )
 
     if action == "reject" and not note:
+
         flash(
             "Please enter a reason when rejecting a verification request.",
             "error"
@@ -1828,6 +1944,7 @@ def review_technician_verification(technician_id):
     """, (technician_id,)).fetchone()
 
     if technician is None:
+
         conn.close()
 
         flash(
@@ -1840,6 +1957,7 @@ def review_technician_verification(technician_id):
         )
 
     if technician["verification_status"] != "Pending":
+
         conn.close()
 
         flash(
@@ -1931,13 +2049,12 @@ def uploaded_file_too_large(error):
 # CHAT SYSTEM
 # =========================
 
-# Customer starts or opens a chat with an approved technician
-
 @app.route("/start-chat/<int:technician_id>")
 @login_required
 def start_chat(technician_id):
 
     if session.get("role") != "customer":
+
         flash(
             "Only customers can start a new technician chat.",
             "error"
@@ -1954,6 +2071,7 @@ def start_chat(technician_id):
     """, (technician_id,)).fetchone()
 
     if technician is None:
+
         conn.close()
 
         flash(
@@ -1993,7 +2111,9 @@ def start_chat(technician_id):
     )
 
 
-# List conversations for customer or technician
+# =========================
+# MY CHATS
+# =========================
 
 @app.route("/my-chats")
 @login_required
@@ -2002,6 +2122,7 @@ def my_chats():
     role = session.get("role")
 
     if role not in ["customer", "technician"]:
+
         flash(
             "Chat is not available for this account.",
             "error"
@@ -2091,7 +2212,9 @@ def my_chats():
     )
 
 
-# Open a conversation and send messages
+# =========================
+# CHAT ROOM
+# =========================
 
 @app.route(
     "/chat/<int:conversation_id>",
@@ -2104,6 +2227,7 @@ def chat_room(conversation_id):
         "customer",
         "technician"
     ]:
+
         flash(
             "Chat is not available for this account.",
             "error"
@@ -2132,7 +2256,9 @@ def chat_room(conversation_id):
     """, (conversation_id,)).fetchone()
 
     if conversation is None:
+
         conn.close()
+
         abort(404)
 
     current_user_id = session["user_id"]
@@ -2148,7 +2274,9 @@ def chat_room(conversation_id):
     )
 
     if not (is_customer or is_technician):
+
         conn.close()
+
         abort(403)
 
     if request.method == "POST":
@@ -2158,12 +2286,14 @@ def chat_room(conversation_id):
         ).strip()
 
         if not message:
+
             flash(
                 "Please enter a message.",
                 "error"
             )
 
         elif len(message) > 2000:
+
             flash(
                 "Message cannot exceed 2000 characters.",
                 "error"
@@ -2204,8 +2334,6 @@ def chat_room(conversation_id):
             )
 
             conn.commit()
-
-    # Mark messages from the other participant as read
 
     conn.execute("""
         UPDATE chat_messages
@@ -2273,4 +2401,5 @@ def logout():
 # =========================
 
 if __name__ == "__main__":
+
     app.run(debug=True)
